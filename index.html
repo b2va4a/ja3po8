@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Not Found</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;           /* no scrolling – single view */
+    }
+
+    body {
+      background: #1a0f0b;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* ---------- Banner: exactly one screen tall ---------- */
+    .banner {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;             /* respects mobile browser toolbars */
+      overflow: hidden;
+      background: #2a1810;
+    }
+
+    /* Blurred copy of the image fills any empty space (tall phones) */
+    .banner::before {
+      content: "";
+      position: absolute;
+      inset: -40px;
+      background: url("img_11.png") center / cover no-repeat;
+      filter: blur(24px) brightness(.45);
+    }
+
+    /*
+      The "stage" keeps the image's native ratio (1408 x 874) so the
+      GO HOME hotspot stays aligned. It is sized to cover the screen,
+      but never wider than 260vw – on tall phones that keeps the
+      message readable instead of cropping it away.
+    */
+    .banner__stage {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      aspect-ratio: 1408 / 874;
+      width: min(max(100vw, 161.1vh), 260vw);
+      width: min(max(100vw, 161.1dvh), 260vw);
+    }
+
+    .banner__img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+    }
+
+    /* Clickable area over the "GO HOME" button painted in the image */
+    .banner__cta {
+      position: absolute;
+      left: 44.3%;
+      top: 78.4%;
+      width: 15%;
+      height: 6.6%;
+      border-radius: 4px;
+      animation: cta-blink 1.4s ease-in-out infinite;
+    }
+    .banner__cta:hover,
+    .banner__cta:focus-visible {
+      animation: none;
+      background-color: rgba(255, 255, 255, .14);
+      box-shadow: 0 0 26px rgba(240, 130, 130, .7);
+      outline: none;
+    }
+
+    /* Blink: the button glows on and off */
+    @keyframes cta-blink {
+      0%, 100% {
+        background-color: rgba(255, 255, 255, 0);
+        box-shadow: 0 0 0 rgba(240, 130, 130, 0);
+      }
+      50% {
+        background-color: rgba(255, 220, 220, .16);
+        box-shadow: 0 0 24px rgba(240, 130, 130, .75),
+                    inset 0 0 12px rgba(255, 200, 200, .35);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .banner__cta { animation: none; }
+    }
+
+    /* Tall portrait screens: fade the image edges into the blurred fill */
+    @media (max-aspect-ratio: 3/4) {
+      .banner__img {
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+                mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="banner" aria-label="Page not found">
+    <div class="banner__stage">
+      <img
+        class="banner__img"
+        src="img_11.png"
+        alt="404 – It looks like you're lost. Time to go home now."
+        draggable="false">
+      <a class="banner__cta" href="/" aria-label="Go home"></a>
+    </div>
+  </section>
+
+</body>
+</html>
