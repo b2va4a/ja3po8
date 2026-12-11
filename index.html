@@ -32,24 +32,42 @@
       content: "";
       position: absolute;
       inset: -40px;
-      background: url("img_11.png") center / cover no-repeat;
+      background: url("img_11.webp") center / cover no-repeat;
       filter: blur(24px) brightness(.45);
     }
 
     /*
       The "stage" keeps the image's native ratio (1408 x 874) so the
-      GO HOME hotspot stays aligned. It is sized to cover the screen,
-      but never wider than 260vw – on tall phones that keeps the
-      message readable instead of cropping it away.
+      GO HOME hotspot stays aligned.
+      Width rules:
+        - cover the screen               max(100vw, 161.1vh)
+        - but keep the header AND the GO HOME button on screen:
+          they sit between 0% and ~87% of the image height,
+          so the stage may be at most 100vh / 0.87 tall  ->  185vh wide
+        - on tall phones, never wider than 260vw so the text stays readable
+      Vertical position: pinned to the top when taller than the screen
+      (so the header is never cut), centred when shorter (tall phones).
     */
     .banner__stage {
+      --vh: 1vh;
+      --w: min(max(100vw, calc(161.1 * var(--vh))), calc(185 * var(--vh)), 260vw);
       position: absolute;
-      top: 50%;
       left: 50%;
-      transform: translate(-50%, -50%);
+      top: max(0px, calc((100 * var(--vh) - var(--w) * 0.6207) / 2));
+      transform: translateX(-50%);
       aspect-ratio: 1408 / 874;
-      width: min(max(100vw, 161.1vh), 260vw);
-      width: min(max(100vw, 161.1dvh), 260vw);
+      width: var(--w);
+    }
+    @supports (height: 100dvh) {
+      .banner__stage { --vh: 1dvh; }
+    }
+
+    /* Very wide screens: soften the left/right edges into the blurred fill */
+    @media (min-aspect-ratio: 185/100) {
+      .banner__img {
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%);
+                mask-image: linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%);
+      }
     }
 
     .banner__img {
@@ -112,7 +130,7 @@
     <div class="banner__stage">
       <img
         class="banner__img"
-        src="img_11.png"
+        src="img_11.webp"
         alt="404 – It looks like you're lost. Time to go home now."
         draggable="false">
       <a class="banner__cta" href="/" aria-label="Go home"></a>
